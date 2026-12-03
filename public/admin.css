@@ -274,7 +274,7 @@ body.offline .topbar { border-color: rgba(239, 68, 68, 0.5); }
 
 /* ---------- Campos ---------- */
 
-input[type="text"], input[type="search"], select, textarea {
+input[type="text"], input[type="search"], input[type="password"], input[type="email"], input[type="url"], select, textarea {
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border);
@@ -628,6 +628,26 @@ fieldset.collapsed > :not(legend) { display: none !important; }
 .coming-soon p { color: var(--text-2); line-height: 1.6; }
 
 /* ---------- Configurações ---------- */
+
+.panel[data-panel="config"].active { display: flex; flex-direction: column; gap: 12px; }
+.panel[data-panel="config"] .config-grid { flex: 1; min-height: 0; }
+.config-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.config-tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.12s, color 0.12s; }
+.config-tab:hover { background: var(--field-hover); color: var(--text); }
+.config-tab.active { background: var(--accent-soft); color: var(--text); }
+.config-tab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.config-tab.active svg { color: var(--accent); opacity: 1; }
+
+/* Cada sub-aba: um quadro principal largo e, ao lado, uma coluna com os menores */
+.config-grid.config-layout { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); align-items: start; }
+.config-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.obs-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.obs-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.obs-split .obs-side + .obs-side { padding-left: 20px; border-left: 1px solid var(--border); }
+.obs-side .obs-sub { margin-top: 0; }
+.shortcuts-card .shortcut-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
+.shortcuts-card .shortcut-group { grid-column: 1 / -1; }
+.cloud-card #cloud-members-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
 
 .config-grid {
   display: grid;
@@ -1354,7 +1374,9 @@ fieldset.collapsed > :not(legend) { display: none !important; }
   .two-stages .stage-col { flex: none; }
   .reader .paragraphs-list, .hymn-slides { max-height: 55vh; }
   .appearance { grid-template-columns: minmax(0, 1fr); }
-  .config-grid { grid-template-columns: minmax(0, 1fr); }
+  .config-grid, .config-grid.config-layout { grid-template-columns: minmax(0, 1fr); }
+  .obs-split, .shortcuts-card .shortcut-list { grid-template-columns: minmax(0, 1fr); }
+  .obs-split .obs-side + .obs-side { padding-left: 0; border-left: 0; }
   .field-grid, .field-grid-3, .editor-split { grid-template-columns: 1fr; }
   .editor-preview { height: 220px; }
   .hymn-library, .bible-library, .media-library { max-height: 70vh; }

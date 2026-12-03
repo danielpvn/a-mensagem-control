@@ -1,4 +1,4 @@
-// Editor de fundo: Cor, Degradê ou Imagem (da lista ou enviada do computador), e vinheta.
+// Editor de fundo: Cor, Degradê, Imagem (da lista ou enviada do computador) ou Vidro, e vinheta.
 // Usado na tela cheia de Bíblia e Hinos e nas caixas/faixas (Mensagem, nome do pregador, louvor).
 // Monta os controles dentro de `container` e avisa as mudanças por onChange(partial).
 import { createBackgroundPicker } from './backgrounds.js';
@@ -37,10 +37,11 @@ export const gradientCss = (g, alpha = 1) => (g.kind === 'radial'
 export function createBackgroundEditor(container, { name, defaultColor = { hex: '#000000', opacity: 100 }, vignette = true, onChange }) {
   container.classList.add('bg-editor');
   container.innerHTML = `
-    <div class="segmented segmented-3" role="radiogroup" aria-label="Tipo de fundo">
+    <div class="segmented segmented-4" role="radiogroup" aria-label="Tipo de fundo">
       <label><input type="radio" name="${name}-mode" value="color"><span>Cor</span></label>
       <label><input type="radio" name="${name}-mode" value="gradient"><span>Degradê</span></label>
       <label><input type="radio" name="${name}-mode" value="image"><span>Imagem</span></label>
+      <label title="Vidro transparente com reflexo de luz e borda clara"><input type="radio" name="${name}-mode" value="glass"><span>Vidro</span></label>
     </div>
 
     <div class="bg-section" data-show="gradient">
@@ -65,7 +66,7 @@ export function createBackgroundEditor(container, { name, defaultColor = { hex: 
       <div class="bg-picker"></div>
     </div>
 
-    <div class="bg-section" data-show="color image">
+    <div class="bg-section" data-show="color image glass">
       <div class="color-row">
         <label class="color-field"><input type="color" data-k="color"><span data-color-label>Cor</span></label>
         <div class="field grow">
@@ -74,6 +75,7 @@ export function createBackgroundEditor(container, { name, defaultColor = { hex: 
         </div>
       </div>
     </div>
+    <p class="muted small bg-section" data-show="glass">O OBS não deixa o vidro desfocar a câmera que está atrás: ela aparece nítida pelo vidro.</p>
 
     <label class="switch"><input type="checkbox" data-k="vignette"><span class="switch-ui"></span>Vinheta (bordas mais escuras)</label>
   `;
@@ -91,8 +93,8 @@ export function createBackgroundEditor(container, { name, defaultColor = { hex: 
   function updateView() {
     const m = mode();
     container.querySelectorAll('.bg-section').forEach(sec => { sec.hidden = !sec.dataset.show.split(' ').includes(m); });
-    container.querySelector('[data-color-label]').textContent = m === 'image' ? 'Cor por cima' : 'Cor';
-    container.querySelector('[data-opacity-label]').textContent = m === 'image' ? 'Escurecer a imagem' : 'Opacidade';
+    container.querySelector('[data-color-label]').textContent = m === 'image' ? 'Cor por cima' : m === 'glass' ? 'Tom do vidro' : 'Cor';
+    container.querySelector('[data-opacity-label]').textContent = m === 'image' ? 'Escurecer a imagem' : m === 'glass' ? 'Força do tom' : 'Opacidade';
     container.querySelector('[data-out="angle"]').textContent = `${q('angle').value}°`;
     container.querySelector('[data-out="gopacity"]').textContent = `${q('gopacity').value}%`;
     container.querySelector('[data-out="opacity"]').textContent = `${q('opacity').value}%`;
@@ -150,7 +152,11 @@ export function createBackgroundEditor(container, { name, defaultColor = { hex: 
     }
   });
 
-  modes.forEach(r => r.addEventListener('input', emit));
+  modes.forEach(r => r.addEventListener('input', () => {
+    // Vidro precisa de pouca cor por cima, senão vira uma caixa opaca
+    if (r.checked && r.value === 'glass' && Number(q('opacity').value) > 45) q('opacity').value = 22;
+    emit();
+  }));
   controls.forEach(c => c.addEventListener('input', emit));
 
   return {
