@@ -177,7 +177,27 @@ function setupSiteImport() {
   };
 }
 
+// Sub-abas de Configurações (OBS e aparelhos, Banco online e mensagens, Atalhos e sobre); lembra a última
+function setupConfigTabs() {
+  const tabs = [...document.querySelectorAll('[data-config-tab]')];
+  const show = (key) => {
+    tabs.forEach(t => {
+      t.classList.toggle('active', t.dataset.configTab === key);
+      t.setAttribute('aria-selected', t.dataset.configTab === key);
+    });
+    document.querySelectorAll('[data-config-part]').forEach(part => { part.hidden = part.dataset.configPart !== key; });
+  };
+  let saved = null;
+  try { saved = localStorage.getItem('amc.configTab'); } catch (e) { /* sem armazenamento */ }
+  show(tabs.some(t => t.dataset.configTab === saved) ? saved : tabs[0].dataset.configTab);
+  tabs.forEach(t => t.addEventListener('click', () => {
+    show(t.dataset.configTab);
+    try { localStorage.setItem('amc.configTab', t.dataset.configTab); } catch (e) { /* sem armazenamento */ }
+  }));
+}
+
 export function setupConfig() {
+  setupConfigTabs();
   setupSiteImport();
   setupSecurity();
   setupBetaChannel();

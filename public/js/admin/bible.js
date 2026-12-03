@@ -50,9 +50,10 @@ export async function fetchBooks() {
 }
 
 function renderStatus(verses, folder) {
+  if (!$('bible-status')) return;
   $('bible-status').textContent = verses
-    ? `${verses.toLocaleString('pt-BR')} versículos carregados neste computador.`
-    : `A Bíblia ainda não foi importada neste computador (não achei ${folder}).`;
+    ? `Bíblia ACF: ${verses.toLocaleString('pt-BR')} versículos neste computador.`
+    : 'Bíblia ACF: ainda não chegou neste computador (vem pelo banco online depois de entrar).';
 }
 
 function renderBrowser() {
@@ -60,8 +61,7 @@ function renderBrowser() {
   if (books.every(b => !b.chapters)) {
     el.results.innerHTML = `
       <div class="empty">A Bíblia ainda não está neste computador.<br>
-      Ela chega sozinha pelo <strong>Banco online</strong> (Configurações) depois que a igreja entra,<br>
-      ou importe a pasta <strong>2 Biblia_ACF</strong> em <strong>Configurações</strong>.</div>`;
+      Ela chega sozinha pelo <strong>Banco online</strong> (Configurações) depois que a igreja entra.</div>`;
     return;
   }
 
@@ -406,7 +406,8 @@ export function setupBible() {
   el.btnPrev.onclick = bibleControls.prev;
   el.btnNext.onclick = bibleControls.next;
   el.btnToggle.onclick = bibleControls.toggle;
-  $('bible-folder').onchange = (e) => importFolder(e.target.files);
+  // A importação da pasta saiu de Configurações (a Bíblia chega pelo banco online)
+  if ($('bible-folder')) $('bible-folder').onchange = (e) => importFolder(e.target.files);
 
   fetchBooks();
 }
