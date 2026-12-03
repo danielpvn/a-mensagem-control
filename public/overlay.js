@@ -61,7 +61,10 @@ function backgroundFor(s, fallbackColor) {
   const mode = s.bgMode || (s.bgImage ? 'image' : 'color');
   const color = s.bgColor || fallbackColor;
   let css = color;
-  if (mode === 'image' && s.bgImage) {
+  if (mode === 'glass') {
+    // Vidro: reflexo de luz na diagonal por cima de um tom bem transparente (a borda e o brilho vêm do CSS .glass)
+    css = `linear-gradient(135deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.08) 35%, rgba(255,255,255,0) 58%, rgba(255,255,255,0.14) 100%), linear-gradient(${color}, ${color})`;
+  } else if (mode === 'image' && s.bgImage) {
     css = `linear-gradient(${color}, ${color}), url("${FOOTER_IMAGES[s.bgImage] || s.bgImage}") center / cover no-repeat`;
   } else if (mode === 'gradient') {
     const alpha = s.gradientOpacity ?? 1;
@@ -78,7 +81,7 @@ function backgroundFor(s, fallbackColor) {
     css = `radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%), ${css}`;
     if (animate) size = `100% 100%, ${size}`;
   }
-  return { css, size, animate };
+  return { css, size, animate, glass: mode === 'glass' };
 }
 
 // ================= Mensagem =================
@@ -155,6 +158,7 @@ function applyStyles() {
 
   if (styleConfig.telaoMode) {
     overlayContainer.classList.add('telao-mode');
+    overlayBox.classList.remove('glass');
     overlayBox.style.background = '#000000';
   } else {
     overlayContainer.classList.remove('telao-mode');
@@ -163,6 +167,7 @@ function applyStyles() {
     overlayBox.style.background = bg.css;
     overlayBox.style.backgroundSize = bg.size;
     overlayBox.classList.toggle('bg-animated', bg.animate);
+    overlayBox.classList.toggle('glass', bg.glass);
   }
 
   overlayBox.classList.remove(...ANIMATION_CLASSES);
@@ -275,12 +280,13 @@ function createScreenLayer(prefix, { content, look }) {
       box.style.setProperty('--band-size', l.background.size || 'auto');
       box.style.setProperty('--band-opacity', 1 - Math.min(100, Math.max(0, Number(styles.bandTransparency) || 0)) / 100);
       box.classList.toggle('band-animated', l.background.animate);
+      box.classList.toggle('glass', l.background.glass);
     } else {
       layer.style.background = l.background.css;
       layer.style.backgroundSize = l.background.size || '';
       layer.classList.toggle('bg-animated', l.background.animate);
       box.style.background = 'transparent';
-      box.classList.remove('band-animated');
+      box.classList.remove('band-animated', 'glass');
     }
 
     box.style.fontFamily = l.fontFamily;
@@ -829,7 +835,9 @@ function applyLowerThirdStyles() {
   ltLayer.style.setProperty('--lt-name', s.nameColor || '#ffffff');
   ltLayer.style.setProperty('--lt-subtitle', s.subtitleColor || '#cbd5e1');
   ltLayer.style.setProperty('--lt-accent', s.accentColor || '#3b82f6');
-  ltLayer.style.setProperty('--lt-bg', backgroundFor(s, 'rgba(10, 15, 30, 0.85)').css);
+  const ltBg = backgroundFor(s, 'rgba(10, 15, 30, 0.85)');
+  ltLayer.style.setProperty('--lt-bg', ltBg.css);
+  ltLayer.classList.toggle('lt-glass', ltBg.glass);
   ltLayer.style.fontFamily = s.fontFamily || 'Montserrat, sans-serif';
   liftLowerThird();
 }

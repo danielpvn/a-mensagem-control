@@ -7,7 +7,7 @@
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="stylesheet" href="fonts.css">
-  <link rel="stylesheet" href="admin.css?v=2.1.30">
+  <link rel="stylesheet" href="admin.css?v=2.1.34">
 </head>
 <body>
   <div class="app">
@@ -26,7 +26,7 @@
         </svg>
         <div class="brand-text">
           <strong>A MENSAGEM</strong>
-          <span>CONTROL <em id="app-version" class="version-tag">v2.1.11</em></span>
+          <span>CONTROL <em id="app-version" class="version-tag">v2.1.12</em></span>
         </div>
       </div>
 
@@ -1556,16 +1556,26 @@
       </section>
 
       <section class="panel" data-panel="config">
-        <div class="config-grid">
-          <div class="card">
+        <nav class="config-tabs" role="tablist" aria-label="Partes das configurações">
+          <button type="button" class="config-tab active" role="tab" data-config-tab="conexao"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>OBS e outros aparelhos</span></button>
+          <button type="button" class="config-tab" role="tab" data-config-tab="biblioteca"><svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12.5 3.5 3.5 0 0 0 6 19z"/></svg><span>Banco online e mensagens</span></button>
+          <button type="button" class="config-tab" role="tab" data-config-tab="app"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Atalhos e sobre</span></button>
+        </nav>
+        <div class="config-grid config-layout" data-config-part="conexao">
+          <div class="card obs-card">
             <h2>Link para o OBS</h2>
             <p class="muted">No OBS: <strong>Fontes → + → Navegador</strong>, cole o link e use largura <strong>1920</strong> e altura <strong>1080</strong>.</p>
             <div class="obs-now" id="obs-now"></div>
+            <div class="obs-split">
+            <div class="obs-side">
             <h3 class="obs-sub">OBS neste computador</h3>
             <div class="copy-field">
               <input type="text" id="obs-url" readonly value="http://localhost:3000/overlay.html">
               <button class="btn btn-secondary btn-sm" data-copy="obs-url">Copiar</button>
             </div>
+            <p class="muted small">Depois de atualizar o app, clique em <strong>"Atualizar cache da página atual"</strong> nas propriedades da fonte Navegador do OBS.</p>
+            </div>
+            <div class="obs-side">
             <h3 class="obs-sub">OBS em outro computador</h3>
             <p class="muted small">Os dois computadores precisam estar na mesma rede (de preferência com cabo). Use o link com o <strong>nome do computador</strong>: ele continua valendo quando o roteador reinicia e o número (IP) muda.</p>
             <div class="copy-field">
@@ -1581,15 +1591,30 @@
               <button type="button" id="btn-obs-firewall" class="btn btn-secondary btn-sm">Liberar no Firewall</button>
             </div>
             <p class="muted small">No outro computador, marque <strong>"Controlar áudio via OBS"</strong> na fonte Navegador e escolha <strong>"No OBS"</strong> no som dos vídeos e dos agendamentos, senão o som toca aqui e não vai para a transmissão.</p>
-            <p class="muted small">Depois de atualizar o app, clique em <strong>"Atualizar cache da página atual"</strong> nas propriedades da fonte Navegador do OBS.</p>
+            </div>
+            </div>
           </div>
 
+          <div class="config-col">
           <div class="card">
             <h2>Controlar de outro aparelho</h2>
             <p class="muted">Com o celular ou notebook <strong>no mesmo Wi-Fi</strong> do computador da mídia, abra um destes endereços no navegador:</p>
             <div id="lan-urls" class="lan-urls"><div class="empty">Procurando endereços...</div></div>
           </div>
 
+          <div class="card">
+            <h2>PIN para outros aparelhos</h2>
+            <p class="muted" id="pin-status">Verificando...</p>
+            <form id="pin-set-form" class="copy-field">
+              <input type="password" id="pin-new" inputmode="numeric" maxlength="8" placeholder="Novo PIN (4 a 8 números)" autocomplete="new-password">
+              <button type="submit" class="btn btn-primary btn-sm">Salvar PIN</button>
+            </form>
+            <button id="btn-pin-remove" class="btn btn-text btn-sm" hidden>Remover o PIN</button>
+            <p class="muted small">Este computador nunca pede PIN. O OBS (mesmo em outro computador) também não.</p>
+          </div>
+          </div>
+        </div>
+        <div class="config-grid config-layout" data-config-part="biblioteca" hidden>
           <div class="card cloud-card">
             <div class="card-head">
               <h2>Banco online</h2>
@@ -1597,6 +1622,7 @@
             </div>
             <p class="muted" id="cloud-status-text">Verificando...</p>
             <p class="muted small" id="cloud-pending"></p>
+            <p class="muted small" id="bible-status">Verificando a Bíblia...</p>
 
             <form id="cloud-login-form" class="cloud-login" hidden>
               <input type="email" id="cloud-email" placeholder="E-mail da igreja" autocomplete="username" required>
@@ -1639,38 +1665,21 @@
             </details>
           </div>
 
+          <div class="config-col">
           <div class="card">
-            <h2>PIN para outros aparelhos</h2>
-            <p class="muted" id="pin-status">Verificando...</p>
-            <form id="pin-set-form" class="copy-field">
-              <input type="password" id="pin-new" inputmode="numeric" maxlength="8" placeholder="Novo PIN (4 a 8 números)" autocomplete="new-password">
-              <button type="submit" class="btn btn-primary btn-sm">Salvar PIN</button>
-            </form>
-            <button id="btn-pin-remove" class="btn btn-text btn-sm" hidden>Remover o PIN</button>
-            <p class="muted small">Este computador nunca pede PIN. O OBS (mesmo em outro computador) também não.</p>
-          </div>
-
-          <div class="card">
-            <h2>Mensagens do site</h2>
-            <p class="muted">Baixa todas as mensagens do site de busca do Tabernáculo da Fé (<strong>busca.tabernaculodafe.org.br</strong>) e troca as mensagens do app por elas.</p>
-            <button type="button" id="btn-site-import" class="btn btn-secondary btn-sm">Baixar todas as mensagens do site</button>
+            <h2>Mensagens do site de busca</h2>
+            <p class="muted">Baixa de novo, do site de busca do Tabernáculo da Fé (<strong>busca.tabernaculodafe.org.br</strong>), todas as mensagens do irmão Branham e troca as do app por elas. Use só se faltar mensagem ou se o site tiver mensagens novas.</p>
+            <p class="muted small">Os <strong>hinos</strong> e a <strong>Bíblia</strong> não vêm deste botão: eles chegam sozinhos pelo <strong>Banco online</strong> ao lado.</p>
+            <button type="button" id="btn-site-import" class="btn btn-secondary btn-sm">Baixar as mensagens do site</button>
             <div id="site-import-progress" class="site-import" hidden>
               <div class="progress-track"><div id="site-import-bar" class="progress-bar"></div></div>
               <p class="muted small" id="site-import-text"></p>
             </div>
             <p class="muted small">Leva alguns minutos. O que já está no ar não sai da tela. Neste computador de editor, as mensagens novas também vão para o banco online das igrejas.</p>
           </div>
-
-          <div class="card">
-            <h2>Bíblia ACF</h2>
-            <p class="muted" id="bible-status">Verificando...</p>
-            <label class="btn btn-secondary btn-sm file-button">
-              <input type="file" id="bible-folder" webkitdirectory directory multiple>
-              Importar a pasta "2 Biblia_ACF"
-            </label>
-            <p class="muted small">Use se a Bíblia não aparecer ou se quiser trocar o texto. A pasta tem as subpastas "1 Velho Testamento" e "2 Novo Testamento".</p>
           </div>
-
+        </div>
+        <div class="config-grid config-layout" data-config-part="app" hidden>
           <div class="card shortcuts-card">
             <div class="card-head">
               <h2>Atalhos de teclado</h2>
@@ -1679,6 +1688,18 @@
             <p class="muted small">Clique em <strong>+ Tecla</strong> e aperte a tecla ou o botão do passador. Ação sem nenhuma tecla fica sem atalho.</p>
             <div id="shortcut-list" class="shortcut-list"></div>
             <p class="muted small">Nos atalhos do passador, use teclas que você não usa em outros programas: com o app aberto elas ficam reservadas para ele. O <strong>Logitech R400</strong> manda Page Down e Page Up.</p>
+          </div>
+
+          <div class="config-col">
+
+          <div class="card">
+            <h2>Sobre</h2>
+            <p class="muted">A Mensagem Control <strong id="about-version">v2.1.12</strong></p>
+            <p class="muted small">Feito para as equipes de mídia das igrejas do Tabernáculo da Fé.</p>
+            <button id="btn-check-update" class="btn btn-secondary btn-sm">Verificar atualizações</button>
+            <p id="update-status" class="muted small"></p>
+            <label class="switch"><input type="checkbox" id="beta-updates"><span class="switch-ui"></span>Receber versões de teste</label>
+            <p class="muted small">Só para quem ajuda a testar: este computador recebe as versões novas antes das igrejas. Deixe desligado no computador do culto se não for testar.</p>
           </div>
 
           <div class="card feedback-inbox-card" id="feedback-inbox" hidden>
@@ -1693,15 +1714,6 @@
             </div>
             <div id="feedback-inbox-list" class="feedback-inbox-list"><div class="empty">Carregando...</div></div>
           </div>
-
-          <div class="card">
-            <h2>Sobre</h2>
-            <p class="muted">A Mensagem Control <strong id="about-version">v2.1.11</strong></p>
-            <p class="muted small">Feito para as equipes de mídia das igrejas do Tabernáculo da Fé.</p>
-            <button id="btn-check-update" class="btn btn-secondary btn-sm">Verificar atualizações</button>
-            <p id="update-status" class="muted small"></p>
-            <label class="switch"><input type="checkbox" id="beta-updates"><span class="switch-ui"></span>Receber versões de teste</label>
-            <p class="muted small">Só para quem ajuda a testar: este computador recebe as versões novas antes das igrejas. Deixe desligado no computador do culto se não for testar.</p>
           </div>
         </div>
       </section>
@@ -1874,6 +1886,6 @@
 
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
-  <script type="module" src="js/admin/main.js?v=2.1.30"></script>
+  <script type="module" src="js/admin/main.js?v=2.1.32"></script>
 </body>
 </html>
